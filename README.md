@@ -102,3 +102,7 @@ Append `?mute&lang=en` or `?mute&lang=ru` to silence the game and force a langua
 Use `?mute&island&lang=en` to open the island directly. `?mute&review&frame=77&route=6` opens the morning desk for a recorded playtest. In that mode, activate **Mine**, then call `__seek(80)` to see the sixth island. Call `__pilot()`, `__seek(95)`, then select **keepsakes** and call `__seek(97)`. The readouts are `__island()` and `__game()`. The review clock only moves forward.
 
 See [the creative prompt and build notes](PROMPT.md). The [notices](notices/) cover Three.js, Playfair Display, Rubik and the edited Salamander Grand Piano samples by Alexander Holm, CC BY 3.0. The orchestral and percussion notes come from the CC0 Versilian Studios libraries VSCO 2 CE and VCSL. Those notices are embedded in the built file.
+
+## Licence
+
+The code of the game is under the [MIT licence](LICENSE). The fonts, Three.js and the instrument samples keep their own licences, listed in [notices](notices/).

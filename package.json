@@ -2,6 +2,7 @@
   "name": "one-more-before-bed",
   "version": "1.4.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "imports": {
     "#flight": "./flight.ts",
