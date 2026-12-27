@@ -2,6 +2,7 @@ import { decode, type Passage } from '#flight'
 import { findCode } from '#link'
 import {
   parseWorld,
+  gather,
   readCard,
   SAMPLES,
   together,
@@ -9,6 +10,7 @@ import {
   type Shared,
   type Recipe,
   type Reading,
+  type Thing,
   type Triad,
 } from '#recipe'
 
@@ -69,10 +71,12 @@ export type Page = {
   items?: number[]
   score?: number
   trace?: number[]
+  // Titles from a card, for this screen only. pageCode never sees them.
+  things?: Thing[]
 }
 export function example(sample = 0): Page {
-  const { world, why } = readCard(SAMPLES[sample])!
-  return { kind: 'sample', session: { world }, why, sample }
+  const { world, why, things } = readCard(SAMPLES[sample])!
+  return { kind: 'sample', session: { world }, why, sample, things }
 }
 export function fromStory(trips: Passage[]): Page {
   return {
@@ -108,19 +112,23 @@ export class Album {
     this.setHome(this.story)
   }
   answer(r: Reading) {
-    this.personal = { session: { world: r.world }, why: r.why, kind: 'form' }
+    this.personal = { session: { world: r.world }, why: r.why, kind: 'form', things: r.things }
     this.setHome(this.personal)
   }
   // Two real cards from Iznanka. Their island is marked as a visit, never as mine.
   welcome(mine: Reading, theirs?: Reading | null) {
     this.answer(mine)
     if (!theirs) return
-    this.visit({ session: { world: theirs.world }, why: theirs.why, kind: 'visitor' })
+    this.visit({ session: { world: theirs.world }, why: theirs.why, kind: 'visitor', things: theirs.things })
     this.page = this.pair!
   }
   visit(p: Page) {
     this.guest = this.page = p
-    this.pair = { kind: 'pair', session: { world: together(this.own.session.world, p.session.world) } }
+    this.pair = {
+      kind: 'pair',
+      session: { world: together(this.own.session.world, p.session.world) },
+      things: gather(this.own.things, p.things),
+    }
   }
   get common() {
     return this.own.session.world.motifs.filter((m) => this.guest?.session.world.motifs.includes(m))
@@ -133,7 +141,7 @@ export class Album {
     this.page = this.own
   }
   edit(world: Recipe) {
-    const modified: Page = { session: { world }, kind: 'edit' }
+    const modified: Page = { session: { world }, kind: 'edit', things: this.page.things }
     if (this.page === this.own) {
       this.personal = modified
       this.setHome(modified)

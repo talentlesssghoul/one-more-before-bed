@@ -8,7 +8,9 @@ import {
   matter,
   landmarks,
   visitors,
+  SAMPLES,
   type Recipe,
+  type Thing,
 } from '../worlds/recipe'
 import { keepsakeMotif, type Page } from './album'
 const english = {
@@ -70,6 +72,15 @@ export const sampleTitles = [
   'Deep Space · Silent Film · Arcade',
   'A Lunar Atlas · Starlight · In the Mountains · Ocean',
 ]
+const translated = new Map(
+  SAMPLES.flatMap((s, i) => {
+    const names = Object.values(s.taste).flatMap((list) =>
+      (list as readonly unknown[]).flatMap((x) => (typeof x === 'object' ? [(x as { n: string }).n] : [])),
+    )
+    const english = sampleTitles[i].split(' · ')
+    return names.map((n, j) => [n, english[j]] as const)
+  }),
+)
 const causes: Record<string, string> = {
   интересы: 'interests',
   музыка: 'music',
@@ -102,6 +113,19 @@ export class Words {
   name(w: Recipe) {
     const [a, b] = w.motifs
     return this.lang === 'ru' ? title(w) : english.nouns[a] + ' ' + english.endings[b]
+  }
+  things(list: Thing[] = []) {
+    return this.lang === 'ru' ? list : list.map((t) => ({ ...t, text: translated.get(t.text) ?? t.text }))
+  }
+  thing(t: Thing) {
+    const kind = {
+      book: this.s('книга', 'book'),
+      record: this.s('пластинка', 'record'),
+      poster: this.s('афиша', 'poster'),
+      arcade: this.s('игра', 'game'),
+      song: this.s('песня анкеты', 'profile song'),
+    }[t.kind]
+    return t.shared ? this.s('у вас общее', 'you share this') : kind
   }
   item(i: number) {
     return chapters[i >> 1][this.lang][2 + (i % 2)]

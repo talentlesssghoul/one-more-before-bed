@@ -148,7 +148,9 @@ test('Manual interests and JSON produce a public recipe without input text', () 
   })
   const a = new Album()
   a.answer(guest)
-  assert.equal(JSON.stringify(a.page).includes('private'), false)
+  const { things, ...page } = a.page
+  assert.deepEqual(things, [{ kind: 'book', text: 'private' }])
+  assert.equal(JSON.stringify([page, pageCode(a.page)]).includes('private'), false)
 })
 test('Bad codes and incomplete sessions cannot make an island or a valid flight', () => {
   for (const raw of ['', GUEST.slice(0, -1), 'H1*', 'W20000000', 'W2018208Z', '<html>', 'W2_bad_00'])

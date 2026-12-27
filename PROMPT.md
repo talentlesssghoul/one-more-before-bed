@@ -4,7 +4,7 @@ The creative direction in the original request was “за основу возь
 
 This is the creative conversation condensed into a prompt for remixing the game in Codex.
 
-GPT-6.3 Astra in Codex made versions 1.0 to 1.2, and the prompt below covers those. Versions 1.3 and 1.4 were made with Claude Opus and are not part of the prompt. They added links that carry a flight, adaptive resolution and the stitched tears between worlds.
+GPT-6.3 Astra in Codex made versions 1.0 to 1.2, and the prompt below covers those. Versions 1.3 to 1.8 were made with Claude Opus and are not part of the prompt. They added links that carry a flight, adaptive resolution, the stitched tears between worlds, and the favourite things that stand around an island.
 
 > I fell asleep scrolling. My cat fell into somebody’s profile. Start in a warm study at 02:17. Put Hikari, a grey tabby with white paws, on the desk between a piano and a ball of red yarn. Let the player follow him.
 >

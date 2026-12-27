@@ -174,7 +174,8 @@ export class Islands {
     this.gate?.hide()
     this.globe?.free()
     const p = this.album.page
-    this.globe = new Globe(p.session.world)
+    this.globe = new Globe(p.session.world, this.words.things(p.things))
+    this.globe.still = this.reduce
     this.orbit = new Orbit(this.globe, p.kind === 'pair')
     this.canvas.style.cursor = 'grab'
     this.age = lift ? -LIFT : 0.485
@@ -185,6 +186,9 @@ export class Islands {
     this.live.textContent = this.words.name(p.session.world) + '. ' + this.words.row(p)
     this.reset()
     this.draw()
+  }
+  relabel() {
+    this.globe?.dress(this.words.things(this.album.page.things))
   }
   leave() {
     this.resetKeys()
@@ -214,7 +218,11 @@ export class Islands {
     this.gate?.hide()
     this.age = 1
     this.ride?.free()
-    this.ride = new Ride(this.album.page.session, auto)
+    this.ride = new Ride(
+      this.album.page.session,
+      auto,
+      this.words.things(this.album.page.things),
+    )
     const g = this.ride.game
     if (this.album.page.kind === 'story' && this.game.relaxed) g.relaxed = true
     this.canvas.style.cursor = 'crosshair'
@@ -303,6 +311,7 @@ export class Islands {
       this.words,
       this.reduce ? 1 : smooth((this.age - 0.14) / 0.52),
       this.embedded,
+      this.globe.near?.things,
     )
   }
   updateMusic() {
@@ -476,6 +485,17 @@ export class Islands {
           performance.now() - this.clock < 360 &&
           Math.hypot(dx, dy) < 7
         ) {
+          const globe = this.globe
+          const s = globe.touch(
+            this.glass.camera,
+            (e.clientX / this.hud.w) * 2 - 1,
+            1 - (e.clientY / this.hud.h) * 2,
+          )
+          globe.near = globe.near ? null : s
+          if (globe.near) {
+            const t = globe.near.things
+            this.live.textContent = this.words.thing(t[0]) + ': ' + t.map((x) => x.text).join(', ')
+          }
           this.music.event('hit', undefined, this.scoreWorld)
         }
       }

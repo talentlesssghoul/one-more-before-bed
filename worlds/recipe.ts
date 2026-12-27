@@ -120,7 +120,7 @@ export const SAMPLES = [
     taste: { films: [{ n: 'Последний поезд' }, { n: 'На краю моря' }], artists: [{ n: 'Вокзал' }] },
   },
   {
-    tags: ['books', 'urbex'],
+    tags: ['books', 'urbex', 'sea'],
     skin: 'ukiyo',
     taste: { books: [{ n: 'Старик и море' }, { n: 'Тихий океан' }], films: [{ n: 'Ночной экспресс' }] },
   },
@@ -130,7 +130,7 @@ export const SAMPLES = [
     taste: { films: [{ n: 'Большой космос' }, { n: 'Немое кино' }], games: [{ n: 'Аркада' }] },
   },
   {
-    tags: ['hike', 'climb'],
+    tags: ['hike', 'climb', 'space'],
     skin: 'kosmo',
     taste: {
       books: [{ n: 'Лунный атлас' }, { n: 'Звездный свет' }, { n: 'В горах' }],
@@ -222,7 +222,45 @@ function obj(x: unknown): Record<string, unknown> {
 function clean(x: unknown) {
   return typeof x === 'string' ? x.slice(0, 128).trim().toLowerCase().replaceAll('ё', 'е') : ''
 }
-export type Reading = { world: Recipe; why: string[] }
+export type Reading = { world: Recipe; why: string[]; things: Thing[] }
+// Named favourites stand on the island as objects. They live only in memory:
+// never put a title in a code, a postcard, a link or storage.
+export type ThingKind = 'book' | 'record' | 'poster' | 'arcade' | 'song'
+export type Thing = { kind: ThingKind; text: string; by?: string; shared?: boolean }
+const objects: Record<string, ThingKind> = {
+  books: 'book',
+  comics: 'book',
+  manga: 'book',
+  artists: 'record',
+  films: 'poster',
+  anime: 'poster',
+  toons: 'poster',
+  games: 'arcade',
+}
+export function label(x: unknown) {
+  if (typeof x !== 'string') return ''
+  const s = x
+    .slice(0, 128)
+    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\s]+/gu, ' ')
+    .trim()
+  if (/:\/\/|www\.|^@|\+?\d[\d ()-]{8,}/i.test(s)) return ''
+  const letters = [...s]
+  return letters.length > 48 ? letters.slice(0, 47).join('').trimEnd() + '…' : s
+}
+const same = (t: Thing) => t.kind + clean(t.text)
+// Both people's things for the shared island. What they have in common comes first.
+export function gather(mine: Thing[] = [], theirs: Thing[] = []): Thing[] {
+  const other = new Set(theirs.map(same)),
+    common = new Set(mine.map(same).filter((k) => other.has(k)))
+  const left = mine.filter((t) => !common.has(same(t))),
+    right = theirs.filter((t) => !common.has(same(t)))
+  const all: Thing[] = mine
+    .filter((t) => common.has(same(t)))
+    .map((t) => ({ ...t, shared: true }))
+  for (let i = 0; i < Math.max(left.length, right.length); i++)
+    for (const t of [left[i], right[i]]) if (t) all.push(t)
+  return all
+}
 const sections: Record<string, string> = {
   books: 'книги',
   comics: 'комиксы',
@@ -244,6 +282,10 @@ export function readCard(input: unknown, priorities: number[] = []): Reading | n
   let fast = false,
     calm = false
   const causes = points.map(() => new Set<string>())
+  const things: Thing[] = []
+  // A word in a title is a hint. Three novels with a flower in the name are still
+  // novels, so each theme gets that hint once, however many titles repeat it.
+  const hinted = new Set<number>()
   function signal(k: number, n: number, reason: string) {
     points[k] += n
     causes[k].add(reason)
@@ -252,7 +294,11 @@ export function readCard(input: unknown, priorities: number[] = []): Reading | n
     const key = clean(title)
     if (!key || key.includes('://') || notes.has(key)) return
     notes.add(key)
-    for (let i = 0; i < words.length; i++) if (words[i].test(key)) signal(i, 7, reason)
+    for (let i = 0; i < words.length; i++) 
+      if (words[i].test(key)) {
+        signal(i, hinted.has(i) ? 0 : 7, reason)
+        hinted.add(i)
+      }
   }
   const interests = new Set(items(card.tags).map(clean))
   const ids = new Set([...interests, ...items(taste.style).map(clean)])
@@ -269,14 +315,20 @@ export function readCard(input: unknown, priorities: number[] = []): Reading | n
       const name = clean(obj(entry).n ?? entry)
       if (!name || name.includes('://') || names.has(name)) continue
       names.add(name)
+      const text = label(obj(entry).n ?? entry)
+      if (text) things.push({ kind: objects[field], text })
       match(name, sections[field])
     }
-    if (names.size) signal(k, Math.min(7, 2 + names.size), sections[field])
+    if (names.size) signal(k, Math.min(10, 1 + 2 * names.size), sections[field])
   }
-  const anthem = clean(obj(taste.anthem).n)
+  const song = obj(taste.anthem)
+  const anthem = clean(song.n)
   if (anthem && !anthem.includes('://')) {
     signal(1, 4, 'песня анкеты')
     match(anthem, 'песня анкеты')
+    const text = label(song.n),
+      by = label(song.a)
+    if (text) things.push({ kind: 'song', text, ...(by ? { by } : {}) })
   }
   const skinName = clean(card.skin).split(':')[0]
   const specified = skinGroups.findIndex((row) => row.includes(skinName))
@@ -296,7 +348,7 @@ export function readCard(input: unknown, priorities: number[] = []): Reading | n
     pace: fast ? 2 : calm ? 0 : 1,
     layout: points.reduce((a, x, i) => a + Math.min(24, x) * (13 + i * 17), skin * 5) % 32,
   }
-  return { world, why: motifs.map((k) => [...causes[k]].sort().join(', ') || 'добавили для композиции') }
+  return { world, things, why: motifs.map((k) => [...causes[k]].sort().join(', ') || 'добавили для композиции') }
 }
 export function seed(w: Recipe) {
   let n = 1
@@ -398,8 +450,8 @@ export function readAnswers(values: string[]) {
     // A canonical theme name can itself be a tag. Count it only once in either language.
     if (!matched && t) tags.add(tagsByRu.get(t) ?? t)
   }
-  const list = (s: string) =>
-    clean(s)
+  const list = (s = '') =>
+    s
       .split(/[,;\n]/)
       .map((n) => ({ n: n.trim() }))
       .filter((a) => a.n)

@@ -15,6 +15,8 @@ import {
   title,
   seed,
   landmarks,
+  gather,
+  label,
 } from './recipe.ts'
 import { Flight, LIMIT, LAST } from '../flight.ts'
 function run(w) {
@@ -151,7 +153,9 @@ test('only category names are kept for explanations and a tie follows manual inp
   }
   const r = readCard(x)
   assert.deepEqual(r.why, ['книги', 'книги', 'книги'])
-  assert.equal(JSON.stringify(r).includes('3579'), false)
+  // The title itself is kept apart, for the object on this screen, never in the recipe or the reasons.
+  assert.deepEqual(r.things, [{ kind: 'book', text: 'Море. Ночной поезд. 3579' }])
+  assert.equal(JSON.stringify([r.world, r.why, worldCode(r.world)]).includes('3579'), false)
   assert.equal(JSON.stringify(r).includes('hidden'), false)
   const w = fromAnswers(['море, винил, книги'])
   assert.deepEqual(w.motifs, [8, 1, 0])
@@ -200,4 +204,42 @@ test('every card back in Iznanka has its own palette', () => {
     seen.add(world.skin)
   }
   assert.equal(seen.size, 6)
+})
+
+test('named favourites become things with clean labels', () => {
+  const { things } = readCard({
+    taste: {
+      books: [{ n: '  Дом \n листьев ' }, { n: 'https://example.org/x' }],
+      artists: ['Прибой'],
+      games: [{ n: '@someone' }, { n: '+7 700 123 45 67' }],
+      anthem: { n: 'Ночной рейс', a: 'Певица' },
+    },
+  })
+  assert.deepEqual(things, [
+    { kind: 'book', text: 'Дом листьев' },
+    { kind: 'record', text: 'Прибой' },
+    { kind: 'song', text: 'Ночной рейс', by: 'Певица' },
+  ])
+  assert.equal([...label('я'.repeat(300))].length, 48)
+  assert.equal(label('a\u202Eb'), 'a b')
+  assert.equal(label('1984'), '1984')
+})
+test('flowers in three titles do not turn a reader into a gardener', () => {
+  const r = readCard({
+    tags: ['gamer', 'code'],
+    taste: {
+      books: ['Сад на крыше', 'Лес за домом', 'Цветы на окне', 'Вишнёвый сад'].map((n) => ({ n })),
+      games: [{ n: 'Большая партия' }],
+    },
+  })
+  assert.deepEqual(new Set(r.world.motifs.slice(0, 2)), new Set([0, 7]))
+})
+test('two people see what they share first, and it is the same list from both sides', () => {
+  const a = [{ kind: 'book', text: 'А' }, { kind: 'book', text: 'Ёлка' }]
+  const b = [{ kind: 'poster', text: 'А' }, { kind: 'book', text: 'елка' }]
+  const all = gather(a, b)
+  assert.deepEqual(all[0], { kind: 'book', text: 'Ёлка', shared: true })
+  assert.equal(all.length, 3)
+  assert.equal(all.filter((t) => t.shared).length, 1)
+  assert.equal(gather(b, a)[0].shared, true)
 })

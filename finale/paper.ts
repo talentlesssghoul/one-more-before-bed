@@ -521,6 +521,18 @@ export class Paper {
               .filter(Boolean)
               .join(', '),
       )
+    const named = this.l.things(p.things)
+    if (named.length && p.kind !== 'sample')
+      row(
+        this.s('вещи вокруг острова', 'Things around the island'),
+        named
+          .slice(0, 12)
+          .map((t) => '«' + t.text + '»')
+          .join(', '),
+      )
+    const both = named.filter((t) => t.shared)
+    if (both.length)
+      row(this.s('любите оба', 'You both love'), both.map((t) => '«' + t.text + '»').join(', '))
     if (joined && a.common.length)
       row(this.s('совпало', 'In common'), a.common.map((i) => this.l.themes[i]).join('  ·  '))
     this.button('tune', this.s('мастерская', 'Workshop'), () => this.tune(), true)

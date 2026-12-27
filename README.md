@@ -1,4 +1,4 @@
-# One More Before Bed · 1.4.0
+# One More Before Bed · 1.8.0
 
 An arcade short from Iznanka. I fell asleep scrolling. My cat Hikari fell into somebody’s profile.
 
@@ -6,7 +6,7 @@ The first four places grew out of the interests behind four viewers’ worlds in
 
 [Play in the browser](https://talentlesssghoul.github.io/one-more-before-bed/)
 
-Made with GPT-6.3 Astra in Codex. Later work, versions 1.3 and 1.4, by Claude Opus.
+Made with GPT-6.3 Astra in Codex. Later work, versions 1.3 to 1.8, by Claude Opus.
 
 ## Play
 
@@ -52,7 +52,7 @@ The first three piano notes follow the interests on the island. Palette changes 
 
 The browser uses tag IDs, the skin family, style IDs and selected titles in the books, films, anime, comics, manga, toons, games, artists and anthem fields. There are at most 24 entries per list and 128 characters per string. Known keywords add weight. A title outside the vocabulary contributes through its category. If some details are missing, Hikari fills in the scene. Different answers can lead to the same place.
 
-The game never contacts a profile service. Names, photos, location, chats and private questionnaires have no role. Profile text is discarded after conversion and is absent from the picture, dot pattern and local storage. Shared themes are visible to the recipient.
+The game never contacts a profile service. Names, photos, location, chats and private questionnaires have no role. Titles you enter stand around your island as books, records, posters, arcade cabinets and a gramophone. Only the words are shown, never a cover. They stay in memory for this screen and are absent from the picture, the dot pattern, the codes and local storage. Shared themes are visible to the recipient.
 
 ## Build
 
@@ -92,7 +92,7 @@ The main menu accepts both formats. H1 starts the story alongside a guest. W2 vi
 * `music/score.ts` contains the original score “06:05”. `music/transport.ts` maps the flight and the island to note windows. `piano.ts` uses the same sampler for live input and the silent capture. `music/record.ts` writes a stereo WAV with credits. The two MP3 files are groups of separate instrument notes used by the sampler.
 * `postcard.ts` draws the picture, plots the routes and reads the stitch pattern. `hud.ts` and `story.ts` handle the two languages.
 
-* `worlds/recipe.ts` interprets the selected fields, creates the route and encodes island cards. `worlds/scene.ts`, `miniatures.ts` and `ride.ts` build the floating worlds.
+* `worlds/recipe.ts` interprets the selected fields, creates the route and encodes island cards. `worlds/scene.ts`, `miniatures.ts` and `ride.ts` build the floating worlds. `worlds/things.ts` turns named favourites into labelled objects.
 * `finale/album.ts` assigns the five keepsakes to island motifs and handles exchanges. `arrival.ts` lifts the objects out of the cups. `charm.ts` creates the glass ornament when you return to the room. The whole experience shares one WebGL renderer.
 
 ## Repeatable views

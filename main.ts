@@ -290,6 +290,7 @@ function activate(id: string) {
       document.documentElement.lang = hud.lang
       document.title = style() + ' · ' + hud.words.brand
       if (!review) save('lang', hud.lang)
+      islands.relabel()
       break
     case 'start':
     case 'again':

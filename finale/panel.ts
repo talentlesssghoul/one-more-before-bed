@@ -1,7 +1,9 @@
 import { clamp, smooth, type Flight } from '../flight'
 import type { Hud } from '../hud'
 import { worldCode, SKY } from '../worlds/recipe'
+import type { Thing } from '../worlds/recipe'
 import type { Album } from './album'
+import { short as brief } from '../worlds/things'
 import { Words } from './language'
 const paper = '#fff2d7',
   coral = '#ff9287',
@@ -12,7 +14,7 @@ export function erase(h: Hud) {
   h.ctx.clearRect(0, 0, h.w, h.h)
   h.buttons = []
 }
-export function islandHud(h: Hud, game: Flight, a: Album, words: Words, opacity: number, embedded = false) {
+export function islandHud(h: Hud, game: Flight, a: Album, words: Words, opacity: number, embedded = false, near?: Thing[]) {
   erase(h)
   const { w, h: height, ctx: c } = h
   const s = words.s.bind(words)
@@ -91,8 +93,11 @@ export function islandHud(h: Hud, game: Flight, a: Album, words: Words, opacity:
   }
   const end = p.score !== undefined
   const common = a.common.map((i) => words.themes[i])
+  const both = words.things(p.things).filter((t) => t.shared)
   const clue = pair
-    ? common.length
+    ? both.length
+      ? s('любите оба', 'You both love') + '  ·  ' + both.slice(0, 2).map((t) => brief(t.text)).join(', ')
+      : common.length
       ? s('в небе то, что вас связывает', 'Look up for the thing you share')
       : s('по частичке каждого из вас', 'A little of each of you')
     : v
@@ -103,7 +108,10 @@ export function islandHud(h: Hud, game: Flight, a: Album, words: Words, opacity:
   const scoreLabel = end ? s('звёзд над островом', 'Stars above the island') + '   ' + p.score + ' / 6' : ''
   const textY = height * (portrait ? (short ? 0.643 : 0.653) : 0.516)
   const px = Math.max(11, scale * (portrait ? 14.8 : 17.8))
-  h.label(end ? scoreLabel : clue, cx, textY, px, end ? gold : paper, 'center', false, span)
+  if (near) {
+    const line = near.length > 1 ? words.s('твои книги', 'your books') : words.thing(near[0]) + '  ·  ' + near[0].text
+    h.label(pair && near.length > 1 ? words.s('ваши книги', 'your books') : line, cx, textY, px, near.some((t) => t.shared) ? ice : gold, 'center', false, span)
+  } else h.label(end ? scoreLabel : clue, cx, textY, px, end ? gold : paper, 'center', false, span)
   const y = height * (portrait ? 0.716 : 0.59)
   const chips = span / 3.18
   const gap = (span - chips * 3) / 2
@@ -187,7 +195,9 @@ export function islandHud(h: Hud, game: Flight, a: Album, words: Words, opacity:
     )
   }
   if (!tiny && !short) {
-    const tip = s('потяни, чтобы повернуть', 'Drag to turn')
+    const tip = p.things?.length
+      ? s('потяни, чтобы повернуть. нажми на вещь', 'Drag to turn. Tap a thing')
+      : s('потяни, чтобы повернуть', 'Drag to turn')
     const code = worldCode(world)
     if (!portrait) {
       h.label(

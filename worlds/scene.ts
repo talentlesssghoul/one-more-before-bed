@@ -3,8 +3,9 @@ import { group, ell, star, shade, glow, dispose, pack, lit, v } from '../clay'
 import { lamps, dots } from '../glass'
 import { hikari } from '../hikari'
 import { weather, cloudField } from '../light/weather'
-import { rng } from '../flight'
-import { seed, type Recipe } from './recipe'
+import { clamp, mix, rng, smooth } from '../flight'
+import { seed, type Recipe, type Thing } from './recipe'
+import { choose, next, stand, type Stand } from './things'
 import { island, palettes } from './miniatures'
 
 export function backdrop(scene: T.Scene, w: Recipe, run = false) {
@@ -102,6 +103,32 @@ export function backdrop(scene: T.Scene, w: Recipe, run = false) {
     free: () => sun.shadow.dispose(),
   }
 }
+// Where the named things float around the island: x, y, z, scale. The first set
+// is for a tall screen, the second for a wide one.
+const places = [
+  [
+    [-2.95, -2.3, 2.2, 1],
+    [2.95, -2.75, 2.2, 0.98],
+    [-3.75, 1.72, -0.7, 0.94],
+    [3.72, 1.75, -0.9, 0.94],
+    [0.02, -3.25, 2.7, 0.98],
+  ],
+  [
+    [-2.45, -2.05, 2.3, 0.84],
+    [3.3, -1.85, 2, 0.84],
+    [-3.5, 1.42, -0.7, 0.88],
+    [3.95, 1.55, -0.6, 0.88],
+    [0.4, -2.3, 2.6, 0.8],
+  ],
+]
+// Low places suit what is wide, high ones what is tall.
+const prefer: Record<string, number[]> = {
+  book: [0, 4, 1, 2, 3],
+  song: [4, 1, 0, 3, 2],
+  arcade: [1, 0, 4, 3, 2],
+  poster: [2, 3, 1, 0, 4],
+  record: [3, 2, 0, 1, 4],
+}
 export class Globe {
   scene = new T.Scene()
   cat = hikari(this.scene)
@@ -112,7 +139,25 @@ export class Globe {
   pitch = 0.331
   drag = false
   spin = 0
-  constructor(w: Recipe) {
+  stands: (Stand & { place: number })[] = []
+  // Titles still waiting for a stand. One stand at a time turns round to the next.
+  private rest: Thing[] = []
+  private turn: { stand: number; from: number; swapped: boolean } | null = null
+  private due = 7
+  private order = 0
+  // With reduced motion a title changes in place, without the turn.
+  still = false
+  // The stand the camera has flown up to, and how close it is, 0 to 1.
+  near: Stand | null = null
+  private last: Stand | null = null
+  private close = 0
+  private clock = 0
+  private shelf?: T.Group
+  constructor(
+    public world: Recipe,
+    things: Thing[] = [],
+  ) {
+    const w = world
     this.sky = backdrop(this.scene, w)
     this.art = island(this.scene, w)
     const { root, deck } = this.art
@@ -133,17 +178,86 @@ export class Globe {
         m.receiveShadow = true
       }
     })
+    this.dress(things)
+  }
+  dress(things: Thing[]) {
+    if (this.shelf) dispose(this.shelf)
+    this.near = this.last = null
+    this.close = 0
+    const shelf = (this.shelf = group(this.art.root))
+    const free = new Set([0, 1, 2, 3, 4])
+    const { stands, rest } = choose(things, 5)
+    this.rest = rest
+    this.turn = null
+    this.stands = stands.map((list) => {
+      const place = prefer[list[0].kind].find((i) => free.has(i))!
+      free.delete(place)
+      return { ...stand(shelf, list, palettes[this.world.skin]), place }
+    })
+    this.art.crowd(this.stands.length > 2 ? 3 : 7)
+  }
+  // What both people love keeps its place. Everything else takes turns.
+  private rotate(t: number) {
+    if (this.near || this.close > 0 || this.drag) {
+      this.due = Math.max(this.due, t + 3)
+      if (!this.turn) return 0
+    }
+    if (!this.turn && t > this.due) {
+      this.due = t + 3.6
+      for (let i = 0; i < this.stands.length && !this.turn; i++) {
+        const k = this.order++ % this.stands.length,
+          [first] = this.stands[k].things
+        if (!this.stands[k].things.some((x) => x.shared) && this.rest.some((x) => x.kind === first.kind))
+          this.turn = { stand: k, from: t, swapped: false }
+      }
+    }
+    if (!this.turn) return 0
+    const u = clamp((t - this.turn.from) / 0.9)
+    if (u >= 0.5 && !this.turn.swapped) {
+      this.turn.swapped = true
+      const old = this.stands[this.turn.stand]
+      const list = next(this.rest, old.things[0].kind)
+      this.rest.push(...old.things)
+      const fresh = { ...stand(this.shelf!, list, palettes[this.world.skin]), place: old.place }
+      if (this.last === old) this.last = null
+      dispose(old.root)
+      this.stands[this.turn.stand] = fresh
+    }
+    if (u >= 1) this.turn = null
+    if (this.still) return 0
+    // Out edge-on with one title, back edge-on with the next.
+    return (u < 0.5 ? smooth(u * 2) : smooth(u * 2 - 1) - 1) * Math.PI * 0.5
+  }
+  // The stand under a finger, in the -1 to 1 space of the screen.
+  touch(c: T.PerspectiveCamera, x: number, y: number) {
+    let best: Stand | null = null,
+      least = 1
+    const p = v(),
+      side = v()
+    for (const s of this.stands) {
+      s.root.localToWorld(p.set(0, 0.8, 0))
+      side.setFromMatrixColumn(c.matrixWorld, 1).multiplyScalar(1.5 * s.root.scale.y).add(p).project(c)
+      p.project(c)
+      const r = Math.abs(side.y - p.y)
+      const d = Math.hypot((x - p.x) * c.aspect, y - p.y) / r
+      if (d < least) {
+        least = d
+        best = s
+      }
+    }
+    return best
   }
   pose(c: T.PerspectiveCamera, t: number, full = false) {
     const portrait = !full && c.aspect < 0.982
     const square = !full && c.aspect < 1.4
-    const width = full ? 10.07 : portrait ? 10.08 : square ? 14.57 : 15.15
-    const h = Math.max(full ? 7.75 : portrait ? 12.51 : 7.59, width / c.aspect)
+    const roomy = !full && this.stands.length > 0
+    const width = (full ? 10.07 : portrait ? 10.08 : square ? 14.57 : 15.15) * (roomy ? 1.06 * (portrait ? clamp(c.aspect / 0.5, 1, 1.35) : 1) : 1)
+    const h = Math.max((full ? 7.75 : portrait ? 12.51 : 7.59) * (roomy && !portrait ? 1.27 : 1), width / c.aspect)
     const ang = this.yaw + (this.drag ? 0 : 0.079 * Math.sin(t * 0.355))
     this.art.root.rotation.y = ang
     this.art.root.position.set(
       full || portrait ? 0 : h * c.aspect * 0.176,
-      full ? 0.03 : portrait ? h * 0.075 : 0,
+      full ? 0.03 : portrait ? h * 0.075 + (roomy ? 1.12 : 0) : roomy ? 0.3 : 0,
       0,
     )
     this.art.update(t)
@@ -151,12 +265,45 @@ export class Globe {
     this.cat.root.rotation.y = -0.18 - 0.19 * Math.sin(0.65 * t)
     this.cat.pose(t, 0, 0, 0.46 * Math.sin(t * 0.57), 0.72)
     this.sky.update(t)
-    const focus = 0.812
-    const z = h / (2 * Math.tan((0.5 * 32 * Math.PI) / 180))
-    Object.assign(this.scene.userData, { focus: z + 2.12, aperture: 6.39, radius: 0.55 })
+    // A postcard travels to other people, so it never shows a title.
+    this.shelf!.visible = !full
+    const set = places[portrait ? 0 : 1]
+    const spin = full ? 0 : this.rotate(t)
+    for (const [i, s] of this.stands.entries()) {
+      const [x, y, zz, size] = set[s.place]
+      s.root.position.set(x, y + 0.085 * Math.sin(t * 0.83 + i * 2.1), zz)
+      s.root.scale.setScalar(size)
+      // Words face the viewer however the island is turned.
+      s.root.rotation.y = -ang + 0.07 * Math.sin(t * 0.47 + i) - x * 0.028 + (this.turn?.stand === i ? spin : 0)
+      s.update(t)
+    }
+    const dt = clamp(t - this.clock, 0, 0.1)
+    this.clock = t
+    if (this.near) this.last = this.near
+    this.close = clamp(this.close + (this.near ? 1 : -1) * dt * 1.7)
+    const k = full || !this.last ? 0 : smooth(this.close)
+    const at = v(0, 0.812, 0)
+    let tall = h
+    if (k > 0) {
+      this.art.root.updateWorldMatrix(true, false)
+      const goal = this.last!.root.localToWorld(v(0, 0.85, 0))
+      const near = Math.max(portrait ? 3.4 : 3.9, 2.95 / Math.min(1, c.aspect * (portrait ? 1 : 0.62)))
+      // Keep it in the part of the frame that the island had.
+      goal.x -= portrait ? 0 : near * c.aspect * 0.176
+      goal.y -= portrait ? near * 0.125 : 0
+      at.lerp(goal, k)
+      tall = mix(h, near, k)
+    }
+    const z = tall / (2 * Math.tan((0.5 * 32 * Math.PI) / 180))
+    const pitch = mix(this.pitch, Math.min(this.pitch, 0.13), k)
+    Object.assign(this.scene.userData, {
+      focus: z + 2.12 * (1 - k),
+      aperture: 6.39,
+      radius: 0.55 * (1 - 0.6 * k),
+    })
     c.fov = 32
-    c.position.set(0, focus + Math.sin(this.pitch) * z, Math.cos(this.pitch) * z)
-    c.lookAt(0, focus, 0)
+    c.position.set(at.x, at.y + Math.sin(pitch) * z, at.z + Math.cos(pitch) * z)
+    c.lookAt(at)
     c.updateProjectionMatrix()
     c.updateMatrixWorld()
   }

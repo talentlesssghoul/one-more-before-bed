@@ -784,6 +784,7 @@ export function island(p: T.Object3D, w: Recipe, includeFlock = true) {
     star(props, bulb, ...pt[2], 0.101 + r() * 0.117)
   }
   pack(props)
+  const flock: T.Object3D[] = []
   const pulse = includeFlock ? garland(a, beads, w, b.spark) : undefined
   if (includeFlock) {
     ticks.push(wildflowers(a, w, deck, b.rose, b.leaf))
@@ -793,6 +794,7 @@ export function island(p: T.Object3D, w: Recipe, includeFlock = true) {
     for (let i = 0; i < count; i++) {
       const f = i === 0 ? source : source.clone()
       if (i) a.add(f)
+      flock.push(f)
       const corner = i % 2 ? 1 : -1
       const size = (air === 8 ? 1 : 0.84) * (i % 3 === 0 ? 0.796 : 0.479)
       f.scale.setScalar(size)
@@ -824,6 +826,8 @@ export function island(p: T.Object3D, w: Recipe, includeFlock = true) {
     root: a,
     pulse,
     deck,
+    // Fewer passers-by when a person's own things stand around the island.
+    crowd: (n: number) => flock.forEach((f, i) => (f.visible = i < n)),
     update: (t: number) => {
       for (const tick of ticks) tick(t)
     },

@@ -4,7 +4,8 @@ import { Flight, LAST, rng, clamp, heightAt, radius, echoX, smooth, center, mix 
 import { hikari } from '../hikari'
 import { group, lit, ring, star, ell, glow, metal, pack, pipe, tau, v, dispose, type XYZ } from '../clay'
 import { Thread } from '../finds'
-import { seed, route, type Recipe, type Shared } from './recipe'
+import { seed, route, type Recipe, type Shared, type Thing } from './recipe'
+import { along, stand } from './things'
 import { island, palettes, token, type Tick } from './miniatures'
 import { backdrop } from './scene'
 
@@ -33,7 +34,7 @@ export class Ride {
   sky: ReturnType<typeof backdrop>
   ghost?: number[]
   game: Flight
-  constructor(shared: Shared, pilot = false) {
+  constructor(shared: Shared, pilot = false, things: Thing[] = []) {
     const w = shared.world,
       scene = this.scene
     this.game = begin(w, pilot)
@@ -111,6 +112,26 @@ export class Ride {
           fish ? (sign < 0 ? 0 : Math.PI) + 0.28 * Math.sin(4 * a) : 0.381 * Math.cos(a),
           fish ? 0.323 * Math.sin(a) : 0.281 * Math.sin(a * 1.651) + initial * 0.12,
         )
+      })
+    }
+    // Named things hang above the route, between the rings and out of their way.
+    for (const [i, t] of along(things, 12).entries()) {
+      const s = stand(scene, [t], b, false),
+        side = i % 2 ? 1 : -1,
+        d = 15 + i * 8
+      s.root.scale.setScalar(1.12)
+      this.ticks.push((time) => {
+        const ahead = d - this.game.distance
+        s.root.visible = ahead > -6 && ahead < 48
+        if (!s.root.visible) return
+        s.root.scale.setScalar(1.12 * smooth((48 - ahead) / 10))
+        s.root.position.set(
+          side * (2.55 + 0.1 * Math.sin(time + i)),
+          heightAt(d, this.game.world) + 1.95 + 0.12 * Math.sin(time * 1.1 + i * 2),
+          -d,
+        )
+        s.root.rotation.set(0.05, -side * 0.2 + 0.05 * Math.sin(time + i), 0)
+        s.update(time)
       })
     }
     for (const side of [-1, 1]) {
