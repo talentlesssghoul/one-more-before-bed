@@ -1,0 +1,229 @@
+#folio {
+  width: min(92vw, 465px);
+  max-width: 95vw;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  padding: clamp(17px, 4vw, 27px);
+  border-radius: 24px;
+  background: linear-gradient(134deg, #fff7df, #ffecda 62%, #ffe1ce);
+  touch-action: pan-y;
+  color: #381832;
+}
+#folio::backdrop {
+  background: rgba(14, 5, 28, 0.66);
+  backdrop-filter: blur(4px);
+}
+#folio h2 {
+  font-size: clamp(27px, 4vw, 39px);
+  line-height: 1.06;
+  letter-spacing: -0.023em;
+  margin: 8px 0 12px;
+}
+#folio .over {
+  font-size: 0.734em;
+  letter-spacing: 0.18em;
+  color: #a13753;
+  text-transform: uppercase;
+}
+#folio p {
+  margin: 8px 0 17px;
+  font-size: 0.94em;
+  color: #653443;
+}
+#folio label {
+  display: block;
+  font-size: 0.864em;
+  color: #713246;
+  line-height: 1.25;
+}
+#folio details {
+  margin: 0 0 12px;
+}
+#folio summary {
+  cursor: pointer;
+  font-size: 0.88em;
+  letter-spacing: 0.017em;
+  color: #963348;
+  margin: 6px 0 12px;
+}
+#folio fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+#folio .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+#folio label:has(input) {
+  min-width: 0;
+}
+#folio select,
+#folio input:not([type='file']) {
+  background: #fffaf2;
+  width: 100%;
+  border: 1px solid #a75b5452;
+  border-radius: 10px;
+  padding: 0.62em 0.65em;
+  color: #381124;
+  user-select: text;
+  -webkit-user-select: text;
+  outline-color: #be2943;
+  font:
+    500 16px/1.32 Round,
+    sans-serif;
+  margin: 0.35em 0 0.81em;
+  box-shadow: 0 2px 5px #82453809;
+}
+#folio select {
+  appearance: auto;
+}
+#folio button {
+  color: #562237;
+  min-height: 42px;
+  min-width: 42px;
+  border-radius: 12px;
+  font:
+    500 15px Round,
+    sans-serif;
+  background: #ebcdb6b0;
+  padding: 10px 14px;
+  outline-offset: 1px;
+}
+#folio button:hover {
+  background: #eec1b1;
+}
+#folio button.main {
+  color: #fff4de;
+  background: #de2448;
+  box-shadow: 0 3px 0 #8b1636;
+}
+#folio button.main:hover {
+  background: #ed355a;
+}
+#folio :focus-visible {
+  outline: 2px solid #b92947;
+}
+#folio .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#folio .choices {
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+  margin: 3px 0 14px;
+}
+#folio .choices button {
+  border-radius: 100%;
+  padding: 0;
+  min-width: 0;
+  width: min(10.8vw, 45px);
+  height: min(10.8vw, 45px);
+  min-height: 0;
+  border: 3px solid #ffe9d4;
+  box-shadow: 0 0 0 1px #8f50653a;
+}
+#folio .choices button[aria-pressed='true'] {
+  outline: 2px solid #8f2548;
+}
+#folio img {
+  max-width: 100%;
+  height: min(35vh, 356px);
+  display: block;
+  margin: 0 auto 15px;
+  object-fit: contain;
+  border-radius: 7px;
+  box-shadow: 0 5px 19px #872c3447;
+}
+#folio #ticketCode {
+  font: 15px/1.35 monospace;
+  letter-spacing: 0;
+  text-align: center;
+  margin: 1px 0;
+}
+#folio output {
+  display: block;
+  margin: 8px 0 0;
+}
+#folio output:empty {
+  margin: 0;
+}
+#folio dl {
+  border-top: 1px dashed #a97569ad;
+  padding-top: 9px;
+}
+#folio dt {
+  color: #8e2543;
+}
+#folio dd {
+  font-size: 0.868em;
+  margin: 1px 0 0.787em;
+  color: #633636;
+}
+#folio button.close {
+  background: transparent;
+  color: #79334a;
+  margin-left: auto;
+}
+@media (max-height: 510px) {
+  #folio {
+    max-height: 94vh;
+    padding: 16px 22px;
+  }
+  #folio img {
+    display: none;
+  }
+  #folio h2 {
+    font-size: 25px;
+    margin: 5px 0;
+  }
+  #folio p {
+    font-size: 0.88rem;
+    margin: 6px 0 12px;
+  }
+  #folio button {
+    min-height: 38px;
+    padding: 8px 12px;
+  }
+  #folio .actions {
+    margin: 10px 0 0;
+  }
+}
+@media (max-width: 370px) {
+  #folio .grid {
+    grid-template-columns: 1fr;
+  }
+  #folio button {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+}
+#folio #saveTrack,
+#folio #makeTrack {
+  border: 1px solid #bc7956;
+  background: #fff5df;
+  color: #8d2544;
+  padding: 10px 14px;
+  min-height: 42px;
+  border-radius: 12px;
+  font:
+    500 15px Round,
+    sans-serif;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+#folio #saveTrack:hover,
+#folio #makeTrack:hover {
+  background: #fffaf1;
+}
+#folio audio {
+  display: block;
+  margin-top: 10px;
+  width: 100%;
+}

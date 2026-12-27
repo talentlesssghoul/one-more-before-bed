@@ -1,0 +1,93 @@
+@font-face {
+  font-family: Story;
+  font-weight: 600;
+  font-style: italic;
+  src: url('@fontsource/playfair-display/files/playfair-display-latin-600-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: Story;
+  font-weight: 600;
+  font-style: italic;
+  src: url('@fontsource/playfair-display/files/playfair-display-cyrillic-600-italic.woff2') format('woff2');
+  unicode-range: U+0400-052F;
+}
+@font-face {
+  font-family: Round;
+  font-weight: 500;
+  src: url('@fontsource/rubik/files/rubik-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Round;
+  font-weight: 500;
+  src: url('@fontsource/rubik/files/rubik-cyrillic-500-normal.woff2') format('woff2');
+  unicode-range: U+0400-052F;
+}
+dialog {
+  color: #301e32;
+  background: #ffefda;
+  border: 0;
+  border-radius: 16px;
+  max-width: min(410px, 92vw);
+  max-height: 90dvh;
+  font:
+    500 16px/1.44 Round,
+    system-ui;
+  padding: clamp(16px, 4vw, 26px);
+  box-shadow: 0 14px 70px #08031177;
+}
+dialog::backdrop {
+  background: #10061ac4;
+}
+dialog h2 {
+  font:
+    italic 600 32px/1.07 Story,
+    serif;
+  margin: 0 0 12px;
+}
+dialog p {
+  margin: 8px 0 14px;
+}
+dialog textarea {
+  width: 100%;
+  resize: none;
+  background: #fff9ef;
+  color: #34142c;
+  outline-color: #ed3656;
+  font: 15px/1.4 monospace;
+  user-select: text;
+  padding: 9px;
+  border: 1px solid #cfbaa8;
+  border-radius: 7px;
+}
+dialog div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+}
+dialog button {
+  position: static;
+  min-height: 43px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #ffeada;
+  background: #bb2042;
+  font: inherit;
+}
+dialog button:last-child {
+  color: #331d39;
+  background: #ecd9c1;
+}
+dialog output {
+  font-size: 14px;
+  color: #a7203f;
+}
+#announce {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(100%);
+}

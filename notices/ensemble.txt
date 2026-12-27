@@ -1,0 +1,15 @@
+Instrument sources for the original interactive score “06:05” / «Ключ от утра»
+Separate notes, trimmed and packaged for this game. Tuning, gains and fades are applied at playback.
+No musical phrases, recordings of performances of songs or accompaniment loops are used.
+
+Versilian Studios Chamber Orchestra 2 Community Edition, CC0 1.0
+Cello section, violin section (sustain and spiccato), contrabass pizzicato, harp, flute, horn.
+https://versilian-studios.com/vsco-community/
+https://github.com/sgossner/VSCO-2-CE/tree/52ceb8232052f43e60090dbdccc6eff7d0252ac2
+
+Versilian Community Sample Library, CC0 1.0
+Glockenspiel, bass drum, cajon, shaker, sleigh bells, hi-hat, suspended cymbal.
+https://github.com/sgossner/VCSL/tree/7f9e4b50cf48d03092cbcb8091c77bc67cd81409
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The separately credited Salamander Grand Piano notes remain CC BY 3.0.

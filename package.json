@@ -1,0 +1,28 @@
+{
+  "name": "one-more-before-bed",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#flight": "./flight.ts",
+    "#link": "./link.ts",
+    "#recipe": "./worlds/recipe.ts",
+    "#score": "./music/score.ts"
+  },
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "test": "node --test bridge.test.mjs link.test.mjs flight.test.mjs worlds/recipe.test.mjs finale/album.test.mjs music/score.test.mjs",
+    "build": "npm run check && node bundle.mjs"
+  },
+  "dependencies": {
+    "@fontsource/playfair-display": "5.3.0",
+    "@fontsource/rubik": "5.3.0",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.4"
+  }
+}

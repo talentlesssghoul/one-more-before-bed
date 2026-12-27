@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#170f2a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src data:; media-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Fly through five tiny worlds with Hikari. Bring five keepsakes home and build your own island at dawn.">
+<meta property="og:title" content="One More Before Bed">
+<meta property="og:description" content="My cat fell into somebody’s profile. Fly after him through five tiny worlds.">
+<title>One More Before Bed · Iznanka</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#1c132b;color:#ffedcf;font:16px system-ui}
+body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas,#controls,#loading{position:absolute;inset:0;width:100%;height:100%}
+#hud,#controls{pointer-events:none}
+button{position:absolute;border:0;background:transparent;color:transparent;pointer-events:auto;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid #fff4b4;outline-offset:2px;border-radius:8px}
+#loading:not([hidden]){display:flex;align-items:center;justify-content:center;background:#1c132b;text-align:center;padding:30px}
+#loading span{animation:breathe 1.2s infinite alternate}
+@keyframes breathe{0%{opacity:.48}100%{opacity:1}}
+</style>
+<!-- css -->
+</head>
+<body>
+<canvas id="game" aria-hidden="true"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+<div id="controls" aria-label="One More Before Bed"></div>
+<div id="announce" aria-live="polite"></div>
+<dialog id="paper" aria-labelledby="caption">
+<h2 id="caption"></h2>
+<p id="message"></p>
+<textarea autocomplete="off" spellcheck="false" aria-labelledby="caption" rows="4" maxlength="2000"></textarea>
+<input hidden id="postcard" type="file" accept="image/png,image/jpeg,image/webp">
+<output aria-live="polite"></output>
+<div><button id="confirm"></button><button id="extra"></button><button id="import"></button><button id="dismiss"></button></div>
+</dialog>
+<div id="loading" role="status"><span>IZNANKA &nbsp; · &nbsp; 02:17</span></div>
+<!-- credits -->
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
